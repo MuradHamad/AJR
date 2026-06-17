@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نور — آيات وأحاديث</title>
+  <meta name="description" content="تطبيق إسلامي يعرض آية قرآنية وتفسيرها وحديثاً نبوياً عند كل زيارة." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background geometric pattern -->
+  <div class="bg-pattern" aria-hidden="true">
+    <div class="geo-layer geo-layer-1"></div>
+    <div class="geo-layer geo-layer-2"></div>
+    <div class="geo-layer geo-layer-3"></div>
+    <div class="stars" id="stars"></div>
+  </div>
+
+  <!-- API Key Setup Modal -->
+  <div class="modal-overlay" id="apiKeyModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+      <h2 class="modal-title" id="modalTitle">أهلاً بك</h2>
+      <p class="modal-desc">
+        أدخل مفتاح API الخاص بك للاستمرار.<br/>
+        <span class="modal-subdesc">احصل على مفتاح مجاني من <a href="https://sunnah.amanahagent.cloud/developers" target="_blank" rel="noopener">sunnah.amanahagent.cloud</a></span>
+      </p>
+      <div class="input-group">
+        <input type="text" id="apiKeyInput" class="api-input" placeholder="sk_sunnah_..." autocomplete="off" spellcheck="false" dir="ltr" />
+        <button class="btn-enter" id="btnEnter" onclick="saveApiKey()">دخول</button>
+      </div>
+      <p class="modal-note">يُحفظ المفتاح محلياً على جهازك فقط</p>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="header-bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+      <h1 class="site-title">نُـور</h1>
+      <p class="site-subtitle">آية وحديث في كل يوم</p>
+      <button class="btn-change-key" id="btnChangeKey" onclick="resetApiKey()" title="تغيير مفتاح API">⚙</button>
+    </div>
+    <div class="header-divider" aria-hidden="true">
+      <span class="divider-ornament">✦</span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ============ SECTION 1: Ayah ============ -->
+    <section class="content-section" id="quranSection" aria-labelledby="quranHeading">
+      <div class="section-label" id="quranHeading">
+        <span class="label-icon">☽</span>
+        <span>آية قرآنية</span>
+      </div>
+
+      <!-- Ayah Card -->
+      <div class="card card-ayah" id="ayahCard">
+        <div class="card-loader" id="ayahLoader" aria-live="polite" aria-label="جاري التحميل">
+          <div class="loader-ring"></div>
+          <span class="loader-text">يُحمَّل القرآن الكريم…</span>
+        </div>
+
+        <div class="card-content" id="ayahContent" hidden>
+          <div class="ayah-reference" id="ayahRef"></div>
+          <div class="ayah-arabic" id="ayahArabic" dir="rtl" lang="ar"></div>
+          <div class="ayah-translation" id="ayahTranslation" dir="ltr"></div>
+        </div>
+
+        <div class="card-error" id="ayahError" hidden>
+          <span class="error-icon">⚠</span>
+          <p id="ayahErrorMsg"></p>
+          <button class="btn-retry" onclick="loadAyah()">إعادة المحاولة</button>
+        </div>
+      </div>
+
+      <!-- Tafseer Card -->
+      <div class="tafseer-label">
+        <span class="tafseer-label-icon">📖</span>
+        <span>تفسير ابن كثير</span>
+      </div>
+      <div class="card card-tafseer" id="tafseerCard">
+        <div class="card-loader" id="tafseerLoader" aria-live="polite" aria-label="جاري التحميل">
+          <div class="loader-ring"></div>
+          <span class="loader-text">يُحمَّل التفسير…</span>
+        </div>
+        <div class="card-content" id="tafseerContent" hidden>
+          <p class="tafseer-text" id="tafseerText" dir="rtl" lang="ar"></p>
+        </div>
+        <div class="card-error" id="tafseerError" hidden>
+          <span class="error-icon">⚠</span>
+          <p id="tafseerErrorMsg"></p>
+        </div>
+      </div>
+
+      <!-- Refresh Button -->
+      <div class="section-action">
+        <button class="btn-next" id="btnNextAyah" onclick="loadAyah()" title="آية أخرى">
+          <span class="btn-icon">↻</span>
+          <span>آية أخرى</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Separator -->
+    <div class="section-separator" aria-hidden="true">
+      <div class="separator-line"></div>
+      <div class="separator-ornament">
+        <span>✦</span><span>هـ</span><span>✦</span>
+      </div>
+      <div class="separator-line"></div>
+    </div>
+
+    <!-- ============ SECTION 2: Hadith ============ -->
+    <section class="content-section" id="hadithSection" aria-labelledby="hadithHeading">
+      <div class="section-label" id="hadithHeading">
+        <span class="label-icon">📜</span>
+        <span>حديث نبوي</span>
+      </div>
+
+      <!-- Hadith Card -->
+      <div class="card card-hadith" id="hadithCard">
+        <div class="card-loader" id="hadithLoader" aria-live="polite" aria-label="جاري التحميل">
+          <div class="loader-ring"></div>
+          <span class="loader-text">يُحمَّل الحديث الشريف…</span>
+        </div>
+
+        <div class="card-content" id="hadithContent" hidden>
+          <div class="hadith-meta" id="hadithMeta"></div>
+          <div class="hadith-arabic" id="hadithArabic" dir="rtl" lang="ar"></div>
+          <div class="hadith-translation" id="hadithTranslation" dir="ltr"></div>
+          <div class="hadith-grade" id="hadithGrade"></div>
+        </div>
+
+        <div class="card-error" id="hadithError" hidden>
+          <span class="error-icon">⚠</span>
+          <p id="hadithErrorMsg"></p>
+          <button class="btn-retry" onclick="loadHadith()">إعادة المحاولة</button>
+        </div>
+      </div>
+
+      <!-- Hadith Note -->
+      <div class="tafseer-label">
+        <span class="tafseer-label-icon">💡</span>
+        <span>شرح الحديث</span>
+      </div>
+      <div class="card card-tafseer card-hadith-note" id="hadithNoteCard">
+        <div class="card-loader" id="hadithNoteLoader" aria-live="polite" aria-label="جاري التحميل">
+          <div class="loader-ring"></div>
+          <span class="loader-text">يُحمَّل الشرح…</span>
+        </div>
+        <div class="card-content" id="hadithNoteContent" hidden>
+          <div class="hadith-section-info" id="hadithSectionInfo"></div>
+          <p class="tafseer-text" id="hadithNoteText" dir="rtl" lang="ar"></p>
+        </div>
+        <div class="card-error" id="hadithNoteError" hidden>
+          <span class="error-icon">⚠</span>
+          <p id="hadithNoteErrorMsg"></p>
+        </div>
+      </div>
+
+      <!-- Refresh Button -->
+      <div class="section-action">
+        <button class="btn-next btn-next-hadith" id="btnNextHadith" onclick="loadHadith()" title="حديث آخر">
+          <span class="btn-icon">↻</span>
+          <span>حديث آخر</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-ornament" aria-hidden="true">✦ ✦ ✦</div>
+    <p class="footer-text" dir="ltr">Powered by <a href="https://sunnah.amanahagent.cloud" target="_blank" rel="noopener">Amanah Sunnah API</a></p>
+    <p class="footer-hadith" dir="rtl">«خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ» — رواه البخاري</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
